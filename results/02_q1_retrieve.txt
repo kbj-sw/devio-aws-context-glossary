@@ -1,0 +1,96 @@
+keys: ['answer', 'authorizationRequired', 'citations', 'retrievedContext']
+answer:
+2026年度上期の純売上を地域別に集計した結果は、関東 1,182,000、九州 1,202,000、中部 974,000、関西 823,500 です。定義は社内用語集で確認できましたが、「地域」の定義は見つかりませんでした。
+
+## 集計結果（2026-04-01〜2026-09-30、除外条件適用後）
+
+| 地域 | 注文件数 | 純売上 (amount − discount_amount) |
+|---|---|---|
+| 関東 | 43 | 1,182,000 |
+| 関西 | 36 | 823,500 |
+| 中部 | 38 | 974,000 |
+| 九州 | 38 | 1,202,000 |
+
+この結果は、下記の定義と除外条件をそのまま適用したクエリの出力です。
+
+## 定義
+
+**会計年度・期間**
+- 会計年度は4月始まり・3月終わりです。
+- 「2026年度」は 2026-04-01〜2027-03-31 です。
+- 「上期」は4月〜9月なので、2026年度上期は 2026-04-01〜2026-09-30 です。
+- 集計の基準日は 2026-11-30 です。今回の上期集計では使いません。
+
+**純売上**
+- 次の条件をすべて満たす注文の `amount - discount_amount` の合計です。
+- `amount` だけの合計は「総受注額」と呼び、売上としては報告しません。
+
+**除外条件**
+- `order_status` が `completed` 以外の注文（`cancelled`、`returned`）は除外します。
+- `sales_channel = 'test'` の注文（社内の動作確認用）は除外します。
+- 社販は除外します。`customers.customer_type = 'employee'` の顧客による注文が該当します。
+
+**地域**
+- 用語集には地域の定義がありません。`customers` テーブルに `region` カラムがあるため、顧客の `region` で集計しました。この対応は私の推定です。
+- 地域の区分や分類ルールが別にあるかは確認できていません。
+
+## 使用テーブルとカラム
+
+Glue データベースは `aws_context_demo` です。
+
+| テーブル | ARN | 使用カラム |
+|---|---|---|
+| orders | `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders`  | `order_date`、`order_status`、`amount`、`discount_amount`、`sales_channel`、`customer_id`  |
+| customers | `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers`  | `customer_id`、`region`、`customer_type`  |
+
+結合キーは両テーブルにある `customer_id` です。2テーブル間の結合関係は、コンテキスト上では明示されていませんでした。
+
+## 実行したSQL
+
+```sql
+SELECT c."region", COUNT(*) AS order_count,
+       SUM(o."amount" - o."discount_amount") AS net_sales
+FROM orders o JOIN customers c ON o."customer_id" = c."customer_id"
+WHERE o."order_status" = 'completed'
+  AND o."sales_channel" <> 'test'
+  AND c."customer_type" <> 'employee'
+  AND o."order_date" BETWEEN DATE '2026-04-01' AND DATE '2026-09-30'
+GROUP BY c."region"
+```
+
+実際の実行では、テーブル名はそれぞれの Glue ARN で指定しています。
+citations:
+  glueColumn: 10
+  s3://your-aws-context-glossary-use1/docs/sales-glossary.md: 9
+  glueTable: 2
+  arn: 1
+  glueDatabase: 1
+retrievedContext:
+  DOCUMENT                         s3://your-aws-context-glossary-use1/docs/sales-glossary.md
+  NODE      AWS::CONTEXT::TABLE    orders
+  NODE      AWS::CONTEXT::COLUMN   order_date
+  NODE      AWS::CONTEXT::COLUMN   order_status
+  NODE      AWS::CONTEXT::COLUMN   order_id
+  NODE      AWS::CONTEXT::LINEAGE_DATASET s3://your-aws-context-glossary-use1/data/orders
+  NODE      AWS::CONTEXT::TABLE    customers
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.orders
+  NODE      AWS::CONTEXT::COLUMN   customer_name
+  NODE      AWS::CONTEXT::COLUMN   amount
+  NODE      AWS::CONTEXT::COLUMN   customer_type
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   discount_amount
+  NODE      AWS::CONTEXT::COLUMN   sales_channel
+  NODE      AWS::CONTEXT::SCHEMA   aws_context_demo
+  NODE      AWS::CONTEXT::COLUMN   region
+  NODE      AWS::CONTEXT::TABLE    customers
+  NODE      AWS::CONTEXT::COLUMN   customer_type
+  NODE      AWS::CONTEXT::COLUMN   customer_name
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::LINEAGE_DATASET s3://your-aws-context-glossary-use1/data/customers
+  NODE      AWS::CONTEXT::COLUMN   sales_channel
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.customers
+  NODE      AWS::BEDROCK_KNOWLEDGE_BASE::DOCUMENT sales-glossary.md
+  NODE      AWS::CONTEXT::COLUMN   signup_date
+  NODE      AWS::CONTEXT::SCHEMA   aws_context_demo
+  NODE                             arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders

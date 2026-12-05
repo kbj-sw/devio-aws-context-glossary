@@ -1,0 +1,5 @@
+# python3 count_retrieve_chars.py raw/02_q1_net_sales.jsonl raw/03_q2_active.jsonl raw/04_q3_dormant_corp.jsonl
+# AgenticRetrieve の tool_result の文字数（Q2 は上限超過でファイル退避されたため、退避通知の文字数。応答本体は通知内の 63,625 characters）
+02_q1_net_sales.jsonl	mcp__agent-context__context___AgenticRetrieve	32,794 characters	'{"answer":"2026年度上期の純売上を地域別に集計した結果は、関東 1'
+03_q2_active.jsonl	mcp__agent-context__context___AgenticRetrieve	1,643 characters	'Error: result (63,625 characters across '
+04_q3_dormant_corp.jsonl	mcp__agent-context__context___AgenticRetrieve	43,729 characters	'{"answer":"休眠状態の法人顧客は3社でした。最後に注文した日付との一覧'

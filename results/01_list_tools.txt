@@ -1,0 +1,18 @@
+context___AcceptCurationProposal: Accepts a curation proposal and applies its change to the agent context.
+context___AgenticRetrieve: Retrieves ranked context from an agent context for a natural-language question, in a single response
+context___AgenticRetrieveStream: Answers a natural-language question against an agent context and streams the work as it happens. The
+context___CreateChangeSet: Proposes a change to an agent context, as ChangeSetOperation items (the same items that ListChangeSe
+context___ExecuteSql: Runs one read-only SQL query over the tables of a connection in an agent context, and returns the re
+context___GetAgentContext: Returns an agent context's configuration and status.
+context___GetChangeSet: Returns one change set's metadata: its `status` and the other fields of the change set, without its 
+context___GetCurationProposal: Returns a curation proposal and a summary of the change that it holds for review. ListChangeSetOpera
+context___ListAgentContexts: Lists the agent contexts in your account. A page can hold fewer items than `maxResults`, or none, an
+context___ListChangeSetOperations: Returns what one change set wrote: every operation it holds (the nodes and relationships it adds, up
+context___ListChangeSets: Lists an agent context's change sets that have the specified `status`, newest first. Each item is a 
+context___ListCurationProposals: Lists an agent context's curation proposals, newest first. A curation proposal holds a change to the
+context___PutTrace: Submits an agent's execution traces so that AWS Context can extract reusable knowledge and skills fr
+context___RejectCurationProposal: Rejects a curation proposal. Its change is not applied to the agent context.
+context___RetrieveKnowledgeBase: Retrieves passages from an Amazon Bedrock knowledge base, with your own permissions. The arguments a
+context___SearchAgentContext: Searches an agent context for entities matching a query. Returns ranked entities with relevance scor
+context___TraverseAgentContext: Returns the neighbors of a seed node in an agent context, each with its properties, hop distance, an
+context___UpdateChangeSet: Drops operations from a change set that is held for curator review. Returns the updated change set.

@@ -1,0 +1,130 @@
+### tool_use: ToolSearch
+{
+ "query": "agent-context",
+ "max_results": 10
+}
+### tool_result
+No matching deferred tools found. Some MCP servers are still connecting: agent-context. Their tools will become available shortly — try searching again. If you're looking for a capability rather than a specific tool name, try keywords that might match the server's purpose (e.g., 'slack message', 'calendar event'). Once you find a matching tool, call it directly — do not stop after searching.
+### tool_use: ToolSearch
+{
+ "query": "+agent-context context",
+ "max_results": 10
+}
+### tool_result
+
+
+
+
+
+
+
+
+
+
+### tool_use: mcp__agent-context__context___AgenticRetrieve
+{
+ "agentContextId": "ac-xxxx",
+ "messages": [
+  {
+   "role": "USER",
+   "content": "休眠顧客になっている法人顧客を、最後に注文した日付とあわせて一覧にしたい。休眠顧客・法人顧客の定義、関係するテーブル（Glue テーブル ARN・カラム）、接続 ID、検証済みクエリがあれば教えて。"
+  }
+ ]
+}
+### tool_use: mcp__agent-context__context___GetAgentContext
+{
+ "agentContextId": "ac-xxxx"
+}
+### tool_result
+{"answer":"休眠状態の法人顧客は3社でした。最後に注文した日付との一覧は次のとおりです。\n\n| customer_id | customer_name | 最終注文日 | 対象注文の件数 |\n|---|---|---|---|\n| C010 | 顧客010 | 2026-05-19 | 5 |\n| C005 | 顧客005 | 2026-05-17 | 8 |\n| C008 | 顧客008 | 2026-05-02 | 5 |\n\n最終注文日は、純売上の対象となる注文（下記の定義）に限った最終日です。取消や返品、テスト用の注文は含めていません。社販の顧客も含めていません。\n\n## 定義\n社内用語集（sales-glossary.md）の定義は次のとおりです。\n- **法人顧客**: `customers.customer_type` が `corp` の顧客です。個人顧客は `individual` です。\n- **純売上の対象となる注文**: `order_status` が `completed` で、`sales_channel` が `test` ではなく、社販ではない注文です。\n- **社販**: `customer_type` が `employee` の顧客による注文です。社販は売上にも顧客数にも含めません。\n- **休眠顧客**: 純売上の対象となる注文が過去に1件以上あります。そのうえで、基準日 2026-11-30 から遡って180日以内（2026-06-03〜2026-11-30）に、対象となる注文が1件もない顧客です。\n- **基準日**: 2026-11-30 です。\n\n## 関係するテーブル\nGlue データベースは `aws_context_demo` です。\n\n**`customers`**: `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers` \n- カラムは `customer_id`、`customer_name`、`customer_type`、`region`、`signup_date` です。\n\n**`orders`**: `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders` \n- カラムは `order_id`、`customer_id`、`order_date`、`order_status`、`amount`、`discount_amount`、`sales_channel` です。\n- `customers` と `orders` は `customer_id` で結合しました。コンテキスト上に結合関係の定義は見つからなかったので、同名のカラムで結合しています。\n\n## 接続 ID と検証済みクエリ\n- **接続 ID**: 接続 ID は見つかりませんでした。テーブルはカタログ ID `123456789012` の Glue テーブルとして参照できます。\n- **検証済みクエリ**: 検証済みクエリは見つかりませんでした。下の SQL は用語集の定義から私が組み立てたもので、検証済みのものではありません。\n\n```sql\nSELECT c.\"customer_id\", c.\"customer_name\", MAX(o.\"order_date\"...(以下 42229 文字省略)
+### tool_result
+{"arn":"arn:aws:context:us-east-1:123456789012:agent-context/ac-xxxx","connectionMappings":[{"connectionId":"arn:aws:context:us-east-1:123456789012:connection/conn-xxxx","dataFilter":null,"extractionDepth":"STANDARD","ontologyMappings":[{"ontologyId":"arn:aws:context:us-east-1::ontology/enterprise"}],"pathSegments":null,"type":"BEDROCK_KNOWLEDGE_BASE"},{"connectionId":"arn:aws:context:us-east-1:123456789012:connection/conn-xxxx","dataFilter":null,"extractionDepth":null,"ontologyMappings":[{"ontologyId":"arn:aws:context:us-east-1::ontology/data"}],"pathSegments":null,"type":"GLUE_DATA_CATALOG"}],"createdAt":1.123456789012E9,"description":"販売データ（顧客・注文）と、販売管理の業務用語の定義","encryptionConfig":{"encryptionMode":"AWS_OWNED","keyArn":null},"entityResolutionConfig":{"status":"ENABLED"},"id":"ac-xxxx","mcpServerUrl":null,"name":"sales-glossary","status":"ACTIVE","traceAnalysisConfig":{"includeContextAgentTraces":"ENABLED","status":"DISABLED","traceAnalysisRole":null},"trustedIdentitySources":null,"updatedAt":1.123456789012E9,"workforceSignInConfig":{"signInUrl":null,"status":"DISABLED"}}
+### tool_use: mcp__agent-context__context___ExecuteSql
+{
+ "agentContextId": "ac-xxxx",
+ "connectionId": "arn:aws:context:us-east-1:123456789012:connection/conn-xxxx",
+ "query": {
+  "sql": {
+   "statement": "SELECT c.\"customer_id\", c.\"customer_name\", MAX(o.\"order_date\") AS \"last_order_date\", COUNT(*) AS \"qualifying_orders\" FROM \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers\" c JOIN \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders\" o ON o.\"customer_id\" = c.\"customer_id\" WHERE c.\"customer_type\" = 'corp' AND o.\"order_status\" = 'completed' AND o.\"sales_channel\" <> 'test' GROUP BY c.\"customer_id\", c.\"customer_name\" HAVING MAX(o.\"order_date\") < DATE '2026-06-03' ORDER BY \"last_order_date\" DESC, c.\"customer_id\"",
+   "tables": [
+    {
+     "glueTableArn": "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers"
+    },
+    {
+     "glueTableArn": "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders"
+    }
+   ]
+  }
+ }
+}
+### tool_result
+{"columnMetadata":[{"name":"customer_id","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"VARCHAR","typeName":"Utf8"},{"name":"customer_name","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"VARCHAR","typeName":"Utf8"},{"name":"last_order_date","nullable":true,"precision":3,"scale":null,"timeZone":null,"type":"TIMESTAMP","typeName":"Timestamp(MILLISECOND, null)"},{"name":"qualifying_orders","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"BIGINT","typeName":"Int(64, true)"}],"rows":[{"values":[{"stringValue":"C010"},{"stringValue":"顧客010"},{"stringValue":"2026-05-19T00:00:00.000"},{"longValue":5}]},{"values":[{"stringValue":"C005"},{"stringValue":"顧客005"},{"stringValue":"2026-05-17T00:00:00.000"},{"longValue":8}]},{"values":[{"stringValue":"C008"},{"stringValue":"顧客008"},{"stringValue":"2026-05-02T00:00:00.000"},{"longValue":5}]}]}
+### tool_use: mcp__agent-context__context___ExecuteSql
+{
+ "agentContextId": "ac-xxxx",
+ "connectionId": "arn:aws:context:us-east-1:123456789012:connection/conn-xxxx",
+ "query": {
+  "sql": {
+   "statement": "SELECT 'customer_type' AS \"col\", c.\"customer_type\" AS \"val\", COUNT(*) AS \"n\" FROM \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers\" c GROUP BY c.\"customer_type\" UNION ALL SELECT 'order_status', o.\"order_status\", COUNT(*) FROM \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders\" o GROUP BY o.\"order_status\" UNION ALL SELECT 'sales_channel', o.\"sales_channel\", COUNT(*) FROM \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders\" o GROUP BY o.\"sales_channel\" UNION ALL SELECT 'max_order_date', CAST(MAX(o.\"order_date\") AS VARCHAR), COUNT(*) FROM \"arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders\" o",
+   "tables": [
+    {
+     "glueTableArn": "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers"
+    },
+    {
+     "glueTableArn": "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders"
+    }
+   ]
+  }
+ }
+}
+### tool_result
+{"columnMetadata":[{"name":"col","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"VARCHAR","typeName":"Utf8"},{"name":"val","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"VARCHAR","typeName":"Utf8"},{"name":"n","nullable":true,"precision":null,"scale":null,"timeZone":null,"type":"BIGINT","typeName":"Int(64, true)"}],"rows":[{"values":[{"stringValue":"customer_type"},{"stringValue":"employee"},{"longValue":4}]},{"values":[{"stringValue":"customer_type"},{"stringValue":"corp"},{"longValue":12}]},{"values":[{"stringValue":"customer_type"},{"stringValue":"individual"},{"longValue":24}]},{"values":[{"stringValue":"order_status"},{"stringValue":"returned"},{"longValue":29}]},{"values":[{"stringValue":"order_status"},{"stringValue":"cancelled"},{"longValue":63}]},{"values":[{"stringValue":"order_status"},{"stringValue":"completed"},{"longValue":459}]},{"values":[{"stringValue":"sales_channel"},{"stringValue":"test"},{"longValue":26}]},{"values":[{"stringValue":"sales_channel"},{"stringValue":"store"},{"longValue":197}]},{"values":[{"stringValue":"sales_channel"},{"stringValue":"web"},{"longValue":328}]},{"values":[{"stringValue":"max_order_date"},{"stringValue":"2026-11-30"},{"longValue":551}]}]}
+### result
+休眠状態の法人顧客は3社でした。エージェントコンテキストの AgenticRetrieve と、ExecuteSql で私が別に書いた SQL の結果は一致しています。
+
+## 結果
+
+| customer_id | customer_name | 最終注文日 | 対象注文の件数 |
+|---|---|---|---|
+| C010 | 顧客010 | 2026-05-19 | 5 |
+| C005 | 顧客005 | 2026-05-17 | 8 |
+| C008 | 顧客008 | 2026-05-02 | 5 |
+
+最終注文日は、純売上の対象になる注文だけで見た最後の日付です。取消・返品・テスト注文は含めていません。
+
+## 解釈（コンテキスト内の `sales-glossary.md` の定義に従った）
+
+- **法人顧客**: `customers.customer_type = 'corp'` の顧客で、12社あります。個人は `individual`、社販は `employee` です。
+- **休眠顧客**: 純売上の対象になる注文が過去に1件以上ある顧客のうち、基準日 2026-11-30 から遡って180日以内（2026-06-03〜2026-11-30）に対象注文が1件もない顧客です。
+- **純売上の対象になる注文**: 次の3つをすべて満たす注文です。
+  - `order_status = 'completed'`（`cancelled` と `returned` は除く）
+  - `sales_channel <> 'test'`
+  - 社販でない注文。`corp` で絞った時点で社販は外れています。
+- **基準日**: 今日（12/4）ではなく、用語集が定める 2026-11-30 を使いました。注文データも 2026-11-30 が最終日です。
+
+## 集計に使った SQL
+
+接続 ID は `conn-xxxx`（Glue Data Catalog）です。ExecuteSql ではテーブルを Glue ARN で参照します。
+
+```sql
+SELECT c."customer_id", c."customer_name",
+       MAX(o."order_date") AS "last_order_date",
+       COUNT(*)            AS "qualifying_orders"
+FROM "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers" c
+JOIN "arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders" o
+  ON o."customer_id" = c."customer_id"
+WHERE c."customer_type" = 'corp'
+  AND o."order_status" = 'completed'
+  AND o."sales_channel" <> 'test'
+GROUP BY c."customer_id", c."customer_name"
+HAVING MAX(o."order_date") < DATE '2026-06-03'
+ORDER BY "last_order_date" DESC, c."customer_id"
+```
+
+条件を `INNER JOIN` と `WHERE` で絞っているので、「対象注文が過去に1件以上ある」という条件は自動的に満たされます。
+
+## 補足
+
+- 結合キーには同名カラムの `customer_id` を使いました。コンテキスト内に、この2表の結合関係の定義と検証済みクエリは見つかりませんでした。
+- `customer_type`・`order_status`・`sales_channel` の値の一覧も確認しました。表記ゆれや NULL はなく、定義に出てくる値だけでした。
+duration_ms=58839 num_turns=7 total_cost_usd=0.4288912

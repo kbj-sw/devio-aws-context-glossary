@@ -1,0 +1,20 @@
+## setup_aws.py base（抜粋）
+catalog discovery: OPTED_IN
+
+## get_data_source（bucketOwnerAccountId 省略時）
+FAILED ["1 validation error detected: Value at 'connectionConfiguration.bucketOwnerAccountId' failed to satisfy constraint: Member must not be null"]
+
+## update_data_source 後
+AVAILABLE None
+
+## setup_aws.py sync
+STARTING {'numberOfDocumentsScanned': 0, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 0, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 0, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 0, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 1, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 1, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 1, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+IN_PROGRESS {'numberOfDocumentsScanned': 1, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 0, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+COMPLETE {'numberOfDocumentsScanned': 1, 'numberOfMetadataDocumentsScanned': 0, 'numberOfNewDocumentsIndexed': 1, 'numberOfModifiedDocumentsIndexed': 0, 'numberOfMetadataDocumentsModified': 0, 'numberOfDocumentsDeleted': 0, 'numberOfDocumentsFailed': 0, 'numberOfDocumentsSkipped': 0}
+None

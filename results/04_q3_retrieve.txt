@@ -1,0 +1,94 @@
+keys: ['answer', 'authorizationRequired', 'citations', 'retrievedContext']
+answer:
+休眠状態の法人顧客は3社でした。最後に注文した日付との一覧は次のとおりです。
+
+| customer_id | customer_name | 最終注文日 | 対象注文の件数 |
+|---|---|---|---|
+| C010 | 顧客010 | 2026-05-19 | 5 |
+| C005 | 顧客005 | 2026-05-17 | 8 |
+| C008 | 顧客008 | 2026-05-02 | 5 |
+
+最終注文日は、純売上の対象となる注文（下記の定義）に限った最終日です。取消や返品、テスト用の注文は含めていません。社販の顧客も含めていません。
+
+## 定義
+社内用語集（sales-glossary.md）の定義は次のとおりです。
+- **法人顧客**: `customers.customer_type` が `corp` の顧客です。個人顧客は `individual` です。
+- **純売上の対象となる注文**: `order_status` が `completed` で、`sales_channel` が `test` ではなく、社販ではない注文です。
+- **社販**: `customer_type` が `employee` の顧客による注文です。社販は売上にも顧客数にも含めません。
+- **休眠顧客**: 純売上の対象となる注文が過去に1件以上あります。そのうえで、基準日 2026-11-30 から遡って180日以内（2026-06-03〜2026-11-30）に、対象となる注文が1件もない顧客です。
+- **基準日**: 2026-11-30 です。
+
+## 関係するテーブル
+Glue データベースは `aws_context_demo` です。
+
+**`customers`**: `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers` 
+- カラムは `customer_id`、`customer_name`、`customer_type`、`region`、`signup_date` です。
+
+**`orders`**: `arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/orders` 
+- カラムは `order_id`、`customer_id`、`order_date`、`order_status`、`amount`、`discount_amount`、`sales_channel` です。
+- `customers` と `orders` は `customer_id` で結合しました。コンテキスト上に結合関係の定義は見つからなかったので、同名のカラムで結合しています。
+
+## 接続 ID と検証済みクエリ
+- **接続 ID**: 接続 ID は見つかりませんでした。テーブルはカタログ ID `123456789012` の Glue テーブルとして参照できます。
+- **検証済みクエリ**: 検証済みクエリは見つかりませんでした。下の SQL は用語集の定義から私が組み立てたもので、検証済みのものではありません。
+
+```sql
+SELECT c."customer_id", c."customer_name", MAX(o."order_date") AS last_order_date
+FROM customers c JOIN orders o ON o."customer_id" = c."customer_id"
+WHERE c."customer_type" = 'corp'
+  AND o."order_status" = 'completed' AND o."sales_channel" <> 'test'
+GROUP BY c."customer_id", c."customer_name"
+HAVING SUM(CASE WHEN o."order_date" >= DATE '2026-06-03'
+                 AND o."order_date" <= DATE '2026-11-30' THEN 1 ELSE 0 END) = 0
+ORDER BY last_order_date DESC, c."customer_id"
+```
+
+取消や返品を含む全注文での最終注文日が必要でしたら、条件を変えて再集計できます。
+citations:
+  glueColumn: 12
+  glueTable: 3
+  arn: 1
+  s3://your-aws-context-glossary-use1/docs/sales-glossary.md: 1
+  glueDatabase: 1
+retrievedContext:
+  DOCUMENT                         s3://your-aws-context-glossary-use1/docs/sales-glossary.md
+  NODE      AWS::CONTEXT::TABLE    customers
+  NODE      AWS::CONTEXT::TABLE    orders
+  NODE      AWS::CONTEXT::LINEAGE_DATASET s3://your-aws-context-glossary-use1/data/customers
+  NODE      AWS::CONTEXT::COLUMN   customer_name
+  NODE      AWS::CONTEXT::COLUMN   order_date
+  NODE      AWS::CONTEXT::COLUMN   customer_type
+  NODE      AWS::CONTEXT::COLUMN   order_id
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   order_status
+  NODE      AWS::CONTEXT::COLUMN   region
+  NODE      AWS::CONTEXT::COLUMN   signup_date
+  NODE      AWS::CONTEXT::SCHEMA   aws_context_demo
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.customers
+  NODE      AWS::CONTEXT::COLUMN   amount
+  NODE      AWS::CONTEXT::COLUMN   discount_amount
+  NODE      AWS::CONTEXT::COLUMN   sales_channel
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.orders
+  NODE      AWS::CONTEXT::TABLE    customers
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   customer_name
+  NODE      AWS::CONTEXT::COLUMN   customer_type
+  NODE      AWS::CONTEXT::LINEAGE_DATASET s3://your-aws-context-glossary-use1/data/customers
+  NODE      AWS::BEDROCK_KNOWLEDGE_BASE::DOCUMENT sales-glossary.md
+  NODE      AWS::CONTEXT::COLUMN   order_id
+  NODE      AWS::CONTEXT::TABLE    orders
+  NODE      AWS::CONTEXT::COLUMN   order_date
+  NODE      AWS::CONTEXT::COLUMN   region
+  NODE      AWS::CONTEXT::COLUMN   signup_date
+  NODE      AWS::CONTEXT::SCHEMA   aws_context_demo
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.customers
+  NODE      AWS::CONTEXT::COLUMN   customer_id
+  NODE      AWS::CONTEXT::COLUMN   customer_name
+  NODE      AWS::CONTEXT::COLUMN   customer_type
+  NODE      AWS::CONTEXT::COLUMN   region
+  NODE      AWS::CONTEXT::COLUMN   signup_date
+  NODE      AWS::CONTEXT::SCHEMA   aws_context_demo
+  NODE      AWS::CONTEXT::JOB      aws_context_demo.customers
+  NODE                             arn:aws:glue:us-east-1:123456789012:table/aws_context_demo/customers
